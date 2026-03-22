@@ -6,7 +6,7 @@ Click any game to open a dark-mode detail view with player box scores, ESPN head
 
 ## Run it
 
-1. Open PowerShell in `C:\Users\javin\Downloads\NBA Tracker`
+1. Open PowerShell in `.\NBA Tracker`
 2. Run:
 
 ```powershell
