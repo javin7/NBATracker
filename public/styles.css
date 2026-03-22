@@ -423,19 +423,19 @@ body.detail-open {
 }
 
 .detail-sheet {
-  width: min(1180px, 100%);
-  max-height: calc(100vh - 40px);
+  width: min(1500px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
   overflow: auto;
-  padding: 24px;
-  border-radius: 28px;
+  padding: 18px 20px;
+  border-radius: 24px;
 }
 
 .detail-header {
   position: sticky;
   top: 0;
   z-index: 1;
-  padding-bottom: 18px;
-  margin-bottom: 18px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
   background: linear-gradient(180deg, rgba(10, 16, 31, 0.98), rgba(10, 16, 31, 0.82));
 }
 
@@ -447,7 +447,7 @@ body.detail-open {
 
 .detail-content {
   display: grid;
-  gap: 20px;
+  gap: 12px;
 }
 
 .detail-note {
@@ -459,19 +459,19 @@ body.detail-open {
 }
 
 .detail-scoreboard {
-  padding: 18px 20px;
-  border-radius: 22px;
+  padding: 12px 16px;
+  border-radius: 18px;
   background: linear-gradient(135deg, rgba(18, 29, 56, 0.95), rgba(8, 13, 26, 0.95));
   border: 1px solid var(--line);
 }
 
 .detail-score-team {
   gap: 10px;
-  font-size: 1rem;
+  font-size: 0.95rem;
 }
 
 .detail-score-team strong {
-  font-size: 2rem;
+  font-size: 1.65rem;
 }
 
 .detail-score-center {
@@ -495,16 +495,16 @@ body.detail-open {
 
 .boxscore-grid {
   display: grid;
-  gap: 18px;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(520px, 1fr));
   align-items: start;
 }
 
 .boxscore-team {
   display: grid;
-  gap: 16px;
-  padding: 18px;
-  border-radius: 24px;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 18px;
   background: linear-gradient(180deg, rgba(13, 22, 40, 0.96), rgba(8, 13, 25, 0.98));
   border: 1px solid rgba(255, 255, 255, 0.05);
   align-self: start;
@@ -531,7 +531,7 @@ body.detail-open {
 .player-stats-grid,
 .player-group {
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 
 .totals-row {
@@ -543,7 +543,7 @@ body.detail-open {
 }
 
 .players-grid {
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: 1fr;
 }
 
 .player-group-header {
@@ -579,7 +579,7 @@ body.detail-open {
 .player-card {
   background: var(--card);
   border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 18px;
+  border-radius: 14px;
 }
 
 .total-chip,
@@ -607,43 +607,65 @@ body.detail-open {
 
 .player-card {
   display: grid;
-  gap: 14px;
-  padding: 16px;
+  grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
 }
 
 .inactive-player {
   opacity: 0.82;
 }
 
+.player-summary {
+  display: grid;
+  gap: 6px;
+}
+
 .player-header {
   justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
 }
 
 .player-headshot {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
   object-fit: cover;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
 }
 
 .player-header h4 {
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.94rem;
+}
+
+.player-header p {
+  font-size: 0.78rem;
 }
 
 .player-availability {
-  font-size: 0.82rem;
+  font-size: 0.74rem;
 }
 
 .player-stats-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
 }
 
 .player-stat {
-  padding: 10px;
-  border-radius: 14px;
+  padding: 7px 8px;
+  border-radius: 10px;
   background: var(--card-strong);
+}
+
+.player-stat span {
+  font-size: 0.64rem;
+}
+
+.player-stat strong {
+  margin-top: 3px;
+  font-size: 0.82rem;
 }
 
 .hidden {
@@ -683,15 +705,28 @@ body.detail-open {
     padding: 16px;
   }
 
+  .detail-sheet {
+    width: min(100vw - 12px, 1500px);
+    max-height: calc(100vh - 12px);
+  }
+
+  .boxscore-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .player-card {
+    grid-template-columns: 1fr;
+  }
+
   .games-grid {
     grid-template-columns: 1fr;
   }
 
   .player-stats-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .detail-overlay {
-    padding: 10px;
+    padding: 6px;
   }
 }

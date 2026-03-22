@@ -26,8 +26,13 @@ const elements = {
 
 const state = {
   selectedDate: todayDateString(),
-  selectedGameId: null
+  selectedGameId: null,
+  gamesRefreshTimer: null,
+  detailRefreshTimer: null
 };
+
+const GAMES_REFRESH_MS = 30000;
+const DETAIL_REFRESH_MS = 10000;
 
 function todayDateString() {
   return new Date().toLocaleDateString("en-CA");
@@ -217,9 +222,13 @@ function renderTeamRow(team, gameState) {
   `;
 }
 
-async function loadGames() {
-  showState("loading");
-  elements.gamesMeta.textContent = "Loading games...";
+async function loadGames(options = {}) {
+  const { silent = false } = options;
+
+  if (!silent) {
+    showState("loading");
+    elements.gamesMeta.textContent = "Loading games...";
+  }
 
   try {
     const response = await fetch(`/api/games?date=${state.selectedDate}`);
@@ -244,6 +253,10 @@ async function loadGames() {
     elements.gamesGrid.innerHTML = games.map(renderGameCard).join("");
     showState("games");
   } catch (error) {
+    if (silent) {
+      return;
+    }
+
     elements.errorMessage.textContent = error.message || "Something went wrong while loading games.";
     elements.gamesMeta.textContent = "Unable to load games";
     showState("error");
@@ -256,6 +269,7 @@ function openDetailOverlay() {
 }
 
 function closeDetailOverlay() {
+  stopDetailRefresh();
   elements.detailOverlay.classList.add("hidden");
   document.body.classList.remove("detail-open");
   state.selectedGameId = null;
@@ -325,14 +339,16 @@ function renderPlayerCard(player) {
 
   return `
     <article class="player-card ${player.didNotPlay ? "inactive-player" : ""}">
-      <div class="player-header">
-        <img class="player-headshot" src="${headshot}" alt="${player.displayName}" loading="lazy">
-        <div>
-          <h4>${player.displayName}</h4>
-          <p>${[player.position, player.jersey ? `#${player.jersey}` : null].filter(Boolean).join(" | ") || "Roster"}</p>
+      <div class="player-summary">
+        <div class="player-header">
+          <img class="player-headshot" src="${headshot}" alt="${player.displayName}" loading="lazy">
+          <div>
+            <h4>${player.displayName}</h4>
+            <p>${[player.position, player.jersey ? `#${player.jersey}` : null].filter(Boolean).join(" | ") || "Roster"}</p>
+          </div>
         </div>
+        <div class="player-availability">${availabilityLabel}</div>
       </div>
-      <div class="player-availability">${availabilityLabel}</div>
       <div class="player-stats-grid">
         ${renderPlayerStatRow(player.stats || [])}
       </div>
@@ -432,13 +448,15 @@ function renderDetail(detail) {
   showDetailState("content");
 }
 
-async function openGameDetail(gameId) {
-  state.selectedGameId = gameId;
-  openDetailOverlay();
-  elements.detailContent.innerHTML = "";
-  elements.detailTitle.textContent = "Box score";
-  elements.detailMeta.textContent = "";
-  showDetailState("loading");
+async function loadGameDetail(gameId, options = {}) {
+  const { silent = false } = options;
+
+  if (!silent) {
+    elements.detailContent.innerHTML = "";
+    elements.detailTitle.textContent = "Box score";
+    elements.detailMeta.textContent = "";
+    showDetailState("loading");
+  }
 
   try {
     const response = await fetch(`/api/game?gameId=${encodeURIComponent(gameId)}`);
@@ -453,8 +471,56 @@ async function openGameDetail(gameId) {
 
     renderDetail(detail);
   } catch (error) {
+    if (silent) {
+      return;
+    }
+
     elements.detailErrorMessage.textContent = error.message || "Unable to load the box score right now.";
     showDetailState("error");
+  }
+}
+
+async function openGameDetail(gameId) {
+  state.selectedGameId = gameId;
+  openDetailOverlay();
+  await loadGameDetail(gameId);
+  startDetailRefresh();
+}
+
+function startGamesRefresh() {
+  stopGamesRefresh();
+  state.gamesRefreshTimer = window.setInterval(() => {
+    if (document.visibilityState !== "visible") {
+      return;
+    }
+
+    loadGames({ silent: true });
+  }, GAMES_REFRESH_MS);
+}
+
+function stopGamesRefresh() {
+  if (state.gamesRefreshTimer) {
+    window.clearInterval(state.gamesRefreshTimer);
+    state.gamesRefreshTimer = null;
+  }
+}
+
+function startDetailRefresh() {
+  stopDetailRefresh();
+  state.detailRefreshTimer = window.setInterval(() => {
+    if (!state.selectedGameId || document.visibilityState !== "visible") {
+      return;
+    }
+
+    loadGameDetail(state.selectedGameId, { silent: true });
+    loadGames({ silent: true });
+  }, DETAIL_REFRESH_MS);
+}
+
+function stopDetailRefresh() {
+  if (state.detailRefreshTimer) {
+    window.clearInterval(state.detailRefreshTimer);
+    state.detailRefreshTimer = null;
   }
 }
 
@@ -507,12 +573,24 @@ function bindEvents() {
       closeDetailOverlay();
     }
   });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") {
+      return;
+    }
+
+    loadGames({ silent: true });
+    if (state.selectedGameId) {
+      loadGameDetail(state.selectedGameId, { silent: true });
+    }
+  });
 }
 
 function init() {
   setSelectedDate(state.selectedDate);
   bindEvents();
   loadGames();
+  startGamesRefresh();
 }
 
 init();
