@@ -32,7 +32,7 @@ const state = {
 };
 
 const GAMES_REFRESH_MS = 30000;
-const DETAIL_REFRESH_MS = 10000;
+const DETAIL_REFRESH_MS = 5000;
 
 function todayDateString() {
   return new Date().toLocaleDateString("en-CA");
