@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NBA Tracker</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="page-shell"></div>
+  <div class="glow glow-one"></div>
+  <div class="glow glow-two"></div>
+  <main class="app">
+    <section class="hero">
+      <p class="eyebrow">NBA Schedule + Odds</p>
+      <h1>Tonight's slate, betting lines, and player box scores in one dark-mode dashboard.</h1>
+      <p class="hero-copy">
+        Browse any date, click into a matchup, and break down the player box score with headshots as the action unfolds.
+      </p>
+    </section>
+
+    <section class="toolbar" aria-label="Date controls">
+      <button type="button" class="nav-button" id="previous-day" aria-label="Previous day">Previous</button>
+      <label class="date-control">
+        <span>Date</span>
+        <input id="date-picker" type="date">
+      </label>
+      <button type="button" class="nav-button" id="next-day" aria-label="Next day">Next</button>
+      <button type="button" class="today-button" id="today-button">Today</button>
+    </section>
+
+    <section class="status-strip">
+      <div>
+        <p class="status-label">Viewing</p>
+        <h2 id="selected-date-label">Today</h2>
+      </div>
+      <p class="status-meta" id="games-meta">Loading games...</p>
+    </section>
+
+    <section aria-live="polite" aria-busy="true" class="games-panel" id="games-panel">
+      <div class="loading-state" id="loading-state">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Loading NBA games...</p>
+      </div>
+      <div class="error-state hidden" id="error-state">
+        <p id="error-message"></p>
+        <button type="button" class="today-button" id="retry-button">Try again</button>
+      </div>
+      <div class="empty-state hidden" id="empty-state">
+        <p>No NBA games are scheduled for this date.</p>
+      </div>
+      <div class="games-grid hidden" id="games-grid"></div>
+    </section>
+  </main>
+
+  <div class="detail-overlay hidden" id="detail-overlay">
+    <section class="detail-sheet" aria-modal="true" aria-labelledby="detail-title" role="dialog">
+      <div class="detail-header">
+        <div>
+          <p class="status-label">Game Details</p>
+          <h2 id="detail-title">Box score</h2>
+          <p class="detail-meta" id="detail-meta"></p>
+        </div>
+        <button type="button" class="close-button" id="close-detail" aria-label="Close box score">Close</button>
+      </div>
+
+      <div class="detail-loading hidden" id="detail-loading">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Loading box score...</p>
+      </div>
+
+      <div class="detail-error hidden" id="detail-error">
+        <p id="detail-error-message"></p>
+      </div>
+
+      <div class="detail-empty hidden" id="detail-empty">
+        <p id="detail-empty-message"></p>
+      </div>
+
+      <div class="detail-content hidden" id="detail-content"></div>
+    </section>
+  </div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
